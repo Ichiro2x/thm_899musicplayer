@@ -434,27 +434,27 @@
         <div class="brand-badge">THM</div>
         <div>
           <h1>THM musicPlayer</h1>
-          <p>Dark Iron Edition • Single Track</p>
+          <p>Dark Iron Edition • West Coast</p>
         </div>
       </div>
       <div class="pill-count" id="trackCount">1 Track</div>
     </div>
 
     <div class="url-bar">
-      <input type="url" class="url-input" id="remoteUrlInput" placeholder="Online MP3/MP4 link ထည့်ပြီး ဆွဲဖွင့်ရန်..." />
+      <input type="url" class="url-input" id="remoteUrlInput" placeholder="Online MP3 link ထည့်ပြီး ဆွဲဖွင့်ရန်..." />
       <button class="url-btn" id="loadUrlBtn" type="button">Online ဆွဲဖွင့်</button>
     </div>
 
-    <input type="file" id="localFileInput" accept="audio/*,video/mp4" multiple hidden />
+    <input type="file" id="localFileInput" accept="audio/*" multiple hidden />
     <button class="local-btn" id="localBtn" type="button">
-      ↑ Local MP3 / MP4 ဖိုင်ရွေးဖွင့်မယ် / Load Local Audio
+      ↑ Local MP3 ဖိုင်ရွေးဖွင့်မယ် / Load Local Audio
     </button>
 
     <div class="disc-area">
       <div class="vinyl" id="vinyl"></div>
       <div class="track-chip" id="trackChip">TRACK 01</div>
-      <div class="song-title" id="songTitle">A Yuu Lwal Eait (အရူးလွယ်အိတ်)</div>
-      <div class="song-artist" id="songArtist">Ice Cold (Lyrics • Rhymes)</div>
+      <div class="song-title" id="songTitle">Real Muthaphuckkin G's</div>
+      <div class="song-artist" id="songArtist">Eazy-E • Creative Hip-Hop</div>
       <div class="status-text" id="statusText">ဖွင့်ရန် အသင့်ဖြစ်နေပါပြီ</div>
     </div>
 
@@ -499,17 +499,18 @@
 
   <script>
     const DEFAULT_LYRICS =
-`A Yuu Lwal Eait (အရူးလွယ်အိတ်) — Ice Cold
+`Real Muthaphuckkin G's — Eazy-E
 
+Compton West Coast classic track
 သီချင်းစာသား အပြည့်အစုံကို ဒီနေရာမှာ
 လိုအပ်သလို ပြင်ဆင်ထည့်သွင်းနိုင်ပါတယ်...`;
 
     const MAIN_TRACK = {
-      title: "A Yuu Lwal Eait (အရူးလွယ်အိတ်)",
-      artist: "Ice Cold (Lyrics • Rhymes)",
+      title: "Real Muthaphuckkin G's",
+      artist: "Eazy-E • Creative Hip-Hop",
       fileNames: [
-        "song1.mp4",
-        "A Yuu Lwal Eait ( အရူးလွယ်အိတ် ) - Ice Cold ( Lyrics _ Rhymes ) (720P_HD).mp4"
+        "song1.mp3",
+        "Eazy-E - Real Muthaphuckkin G_s (Music Video)(MP3_160K).mp3"
       ],
       lyrics: DEFAULT_LYRICS
     };
@@ -625,7 +626,7 @@
         try {
           await audio.play();
         } catch (_) {
-          statusTextEl.textContent = "Online ဖိုင်မရပါ — Local MP3 / MP4 ခလုတ်ဖြင့် ရွေးဖွင့်နိုင်ပါသည်";
+          statusTextEl.textContent = "Online ဖိုင်မရပါ — Local MP3 ခလုတ်ဖြင့် ရွေးဖွင့်နိုင်ပါသည်";
         }
       } else {
         statusTextEl.textContent = "Play နှိပ်ပြီး ဖွင့်ကြည့်ပါ";
@@ -797,7 +798,7 @@
     audio.addEventListener("error", () => {
       vinylEl.classList.remove("playing");
       playBtn.textContent = "▶";
-      statusTextEl.textContent = "Online ဖိုင် မရပါ — Local MP3 / MP4 ခလုတ်နှိပ်ပြီး ရွေးဖွင့်ပါ";
+      statusTextEl.textContent = "Online ဖိုင် မရပါ — Local MP3 ခလုတ်နှိပ်ပြီး ရွေးဖွင့်ပါ";
     });
 
     searchInput.addEventListener("input", (e) => renderQueue(e.target.value));
@@ -808,7 +809,7 @@
       if (!files.length) return;
       tracks = files.map((file) => ({
         title: file.name.replace(/\.[^/.]+$/, ""),
-        artist: "Local Device Media",
+        artist: "Local Device Audio",
         lyrics: DEFAULT_LYRICS,
         urls: [],
         src: URL.createObjectURL(file)
