@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THM 109/110Player</title>
+  <style>
+    :root {
+      --bg: #0f141c;
+      --card: #171f2b;
+      --card-2: #202b3c;
+      --text: #f4f7fb;
+      --muted: #9aa7b8;
+      --accent: #ef4444;
+      --accent-2: #f97316;
+      --soft: rgba(239, 68, 68, 0.16);
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(239, 68, 68, 0.22), transparent 50%),
+        radial-gradient(circle at 85% 90%, rgba(249, 115, 22, 0.12), transparent 45%),
+        linear-gradient(180deg, #0b0f15 0%, var(--bg) 100%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 18px 14px 44px;
+      overflow-x: hidden;
+    }
+
+    /* 2.5s SPLASH INTRO */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(239, 68, 68, 0.28), transparent 58%),
+        #090c11;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.65s ease, transform 0.65s ease, visibility 0.65s ease;
+    }
+
+    .splash.hide {
+      opacity: 0;
+      transform: scale(1.03);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-box {
+      position: relative;
+      padding: 18px 26px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 18px 45px rgba(239, 68, 68, 0.42);
+      animation: splashPop 2.5s ease-in-out forwards;
+    }
+
+    .splash-box::before {
+      content: "";
+      position: absolute;
+      inset: -10px;
+      border-radius: 32px;
+      border: 2.5px solid transparent;
+      border-top-color: var(--accent);
+      border-right-color: var(--accent-2);
+      animation: spinRing 1.3s linear infinite;
+    }
+
+    .splash-code {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #fff;
+    }
+
+    .splash-heading {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+      text-align: center;
+      padding: 0 12px;
+    }
+
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      height: 22px;
+    }
+
+    .eq-bars span {
+      width: 4px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--accent-2), var(--accent));
+      animation: eqAnim 0.9s ease-in-out infinite;
+    }
+
+    .eq-bars span:nth-child(2) { animation-delay: 0.15s; height: 16px; }
+    .eq-bars span:nth-child(3) { animation-delay: 0.3s; height: 22px; }
+    .eq-bars span:nth-child(4) { animation-delay: 0.45s; height: 14px; }
+    .eq-bars span:nth-child(5) { animation-delay: 0.6s; height: 10px; }
+
+    @keyframes splashPop {
+      0% { transform: scale(0.85); opacity: 0; }
+      25% { transform: scale(1.04); opacity: 1; }
+      75% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.02); opacity: 1; }
+    }
+
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes eqAnim {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .badge-icon {
+      padding: 0 11px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.82rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .top-bar h1 {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 800;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .top-bar p {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .count-tag {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+    }
+
+    .load-btn {
+      display: block;
+      text-align: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 12px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    input[type="file"] { display: none; }
+
+    .disc-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 0 4px;
+    }
+
+    .disc {
+      width: 162px;
+      height: 162px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #10151d 0 23%, var(--accent) 23% 25%, #192230 25% 42%, #121822 42% 60%, #1e2838 60% 78%, #0f141c 78% 100%);
+      border: 3px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      display: grid;
+      place-items: center;
+      animation: discSpin 9s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .disc.playing { animation-play-state: running; }
+
+    .disc-core {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.64rem;
+      color: #fff;
+    }
+
+    @keyframes discSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .now-playing {
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .track-num {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fca5a5;
+      background: var(--soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .song-title {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .song-sub {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .state-msg {
+      margin: 6px 0 0;
+      font-size: 0.76rem;
+      color: #93c5fd;
+      min-height: 18px;
+    }
+
+    .seek-box { margin-top: 12px; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .time-txt {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .icon-btn.active {
+      border-color: var(--accent);
+      color: #fca5a5;
+      background: var(--soft);
+    }
+
+    .main-play {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 24px rgba(239, 68, 68, 0.35);
+    }
+
+    .vol-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .list-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .song-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .song-row.active {
+      border-color: var(--accent);
+      background: var(--soft);
+    }
+
+    .song-row-title { font-size: 0.88rem; font-weight: 700; }
+    .song-row-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="splash" id="splash">
+    <div class="splash-box">
+      <div class="splash-code">109/110</div>
+    </div>
+    <div class="splash-heading">THM 109/110Player</div>
+    <div class="eq-bars" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="top-bar">
+      <div class="title-group">
+        <div class="badge-icon">109/110</div>
+        <div>
+          <h1>THM 109/110Player</h1>
+          <p>New Audio Player File</p>
+        </div>
+      </div>
+      <div class="count-tag" id="countTag">0 Songs</div>
+    </div>
+
+    <div class="panel">
+      <label for="audioFiles" class="load-btn">
+        ↑ MP3 ဖိုင်ရွေးဖွင့်မယ် / Select Audio Files
+      </label>
+      <input type="file" id="audioFiles" accept="audio/*" multiple />
+    </div>
+
+    <div class="panel">
+      <div class="disc-area">
+        <div class="disc" id="disc">
+          <div class="disc-core">109/110</div>
+        </div>
+
+        <div class="now-playing">
+          <div class="track-num" id="trackNum">TRACK 00</div>
+          <h2 class="song-title" id="songTitle">THM 109/110Player</h2>
+          <p class="song-sub" id="songSub">MP3 ဖိုင်ရွေးပြီး စတင်ဖွင့်ပါ</p>
+          <div class="state-msg" id="stateMsg">အသင့်ရှိပါသည်</div>
+        </div>
+      </div>
+
+      <div class="seek-box">
+        <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" />
+        <div class="time-txt">
+          <span id="curTime">0:00</span>
+          <span id="durTime">0:00</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="shuffleBtn" class="icon-btn" title="Shuffle">⇄</button>
+        <button type="button" id="prevBtn" class="icon-btn" title="Previous">⏮</button>
+        <button type="button" id="playBtn" class="main-play" title="Play / Pause">▶</button>
+        <button type="button" id="nextBtn" class="icon-btn" title="Next">⏭</button>
+        <button type="button" id="loopBtn" class="icon-btn" title="Repeat">↻</button>
+      </div>
+
+      <div class="vol-box">
+        <span>🔊</span>
+        <input type="range" id="volBar" min="0" max="1" step="0.01" value="0.9" />
+        <span id="volTxt">90%</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div id="listBox" class="list-box"></div>
+    </div>
+  </div>
+
+  <audio id="player" preload="metadata"></audio>
+
+  <script>
+    const splash = document.getElementById("splash");
+    setTimeout(() => {
+      splash.classList.add("hide");
+    }, 2500);
+
+    let songs = [];
+    let currentIdx = 0;
+    let shuffleOn = false;
+    let loopOn = false;
+    let seeking = false;
+
+    const player = document.getElementById("player");
+    const audioFiles = document.getElementById("audioFiles");
+    const disc = document.getElementById("disc");
+    const trackNum = document.getElementById("trackNum");
+    const songTitle = document.getElementById("songTitle");
+    const songSub = document.getElementById("songSub");
+    const stateMsg = document.getElementById("stateMsg");
+    const seekBar = document.getElementById("seekBar");
+    const curTime = document.getElementById("curTime");
+    const durTime = document.getElementById("durTime");
+    const playBtn = document.getElementById("playBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const loopBtn = document.getElementById("loopBtn");
+    const volBar = document.getElementById("volBar");
+    const volTxt = document.getElementById("volTxt");
+    const countTag = document.getElementById("countTag");
+    const listBox = document.getElementById("listBox");
+
+    player.volume = parseFloat(volBar.value);
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function updateCount() {
+      countTag.textContent = `${songs.length} ${songs.length === 1 ? "Song" : "Songs"}`;
+    }
+
+    function drawList() {
+      listBox.innerHTML = "";
+      if (!songs.length) {
+        listBox.innerHTML = `<div class="song-row-sub" style="text-align:center; padding:8px 0;">သီချင်းစာရင်း ထွက်လာရန် MP3 ဖိုင်ရွေးပါ</div>`;
+        return;
+      }
+
+      songs.forEach((s, i) => {
+        const row = document.createElement("div");
+        row.className = "song-row" + (i === currentIdx ? " active" : "");
+        row.innerHTML = `
+          <div>
+            <div class="song-row-title">${i + 1}. ${s.title}</div>
+            <div class="song-row-sub">${s.sub}</div>
+          </div>
+          <div class="song-row-sub">${i === currentIdx ? "Playing" : "Select"}</div>
+        `;
+        row.addEventListener("click", () => selectSong(i, true));
+        listBox.appendChild(row);
+      });
+    }
+
+    function selectSong(idx, autoPlay = false) {
+      if (!songs.length) return;
+      currentIdx = (idx + songs.length) % songs.length;
+      const item = songs[currentIdx];
+
+      trackNum.textContent = `TRACK ${String(currentIdx + 1).padStart(2, "0")}`;
+      songTitle.textContent = item.title;
+      songSub.textContent = item.sub;
+      player.src = item.src;
+      player.load();
+      stateMsg.textContent = "ဖိုင်အဆင်သင့် ဖြစ်ပါပြီ";
+
+      if (autoPlay) {
+        player.play().catch(() => {
+          stateMsg.textContent = "Play ခလုတ်ကို နှိပ်ပါ";
+        });
+      }
+
+      drawList();
+      updateCount();
+    }
+
+    audioFiles.addEventListener("change", (e) => {
+      const picked = Array.from(e.target.files || []);
+      if (!picked.length) return;
+
+      const added = picked.map((f) => ({
+        title: f.name.replace(/\.[^/.]+$/, "") || "Audio File",
+        sub: "THM 109/110Player",
+        src: URL.createObjectURL(f)
+      }));
+
+      const hadSongs = songs.length > 0;
+      songs = songs.concat(added);
+      selectSong(hadSongs ? songs.length - added.length : 0, true);
+      audioFiles.value = "";
+    });
+
+    playBtn.addEventListener("click", () => {
+      if (!player.src) {
+        audioFiles.click();
+        return;
+      }
+      if (player.paused) {
+        player.play().catch(() => {
+          stateMsg.textContent = "ဖွင့်၍မရပါ";
+        });
+      } else {
+        player.pause();
+      }
+    });
+
+    player.addEventListener("play", () => {
+      playBtn.textContent = "❚❚";
+      disc.classList.add("playing");
+      stateMsg.textContent = "ဖွင့်နေပါသည်...";
+    });
+
+    player.addEventListener("pause", () => {
+      playBtn.textContent = "▶";
+      disc.classList.remove("playing");
+      if (player.src) stateMsg.textContent = "ခေတ္တရပ်ထားပါသည်";
+    });
+
+    player.addEventListener("loadedmetadata", () => {
+      durTime.textContent = fmtTime(player.duration);
+    });
+
+    player.addEventListener("timeupdate", () => {
+      if (seeking || !isFinite(player.duration) || player.duration <= 0) return;
+      curTime.textContent = fmtTime(player.currentTime);
+      durTime.textContent = fmtTime(player.duration);
+      seekBar.value = (player.currentTime / player.duration) * 100;
+    });
+
+    seekBar.addEventListener("input", () => {
+      seeking = true;
+      if (isFinite(player.duration) && player.duration > 0) {
+        curTime.textContent = fmtTime((seekBar.value / 100) * player.duration);
+      }
+    });
+
+    seekBar.addEventListener("change", () => {
+      if (isFinite(player.duration) && player.duration > 0) {
+        player.currentTime = (seekBar.value / 100) * player.duration;
+      }
+      seeking = false;
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (songs.length > 1) selectSong(currentIdx - 1, !player.paused);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (songs.length <= 1) return;
+      if (shuffleOn) {
+        let next = Math.floor(Math.random() * songs.length);
+        if (next === currentIdx) next = (currentIdx + 1) % songs.length;
+        selectSong(next, !player.paused);
+      } else {
+        selectSong(currentIdx + 1, !player.paused);
+      }
+    });
+
+    shuffleBtn.addEventListener("click", () => {
+      shuffleOn = !shuffleOn;
+      shuffleBtn.classList.toggle("active", shuffleOn);
+    });
+
+    loopBtn.addEventListener("click", () => {
+      loopOn = !loopOn;
+      player.loop = loopOn;
+      loopBtn.classList.toggle("active", loopOn);
+    });
+
+    volBar.addEventListener("input", () => {
+      const v = parseFloat(volBar.value);
+      player.volume = v;
+      volTxt.textContent = `${Math.round(v * 100)}%`;
+    });
+
+    player.addEventListener("ended", () => {
+      if (loopOn) return;
+      if (songs.length > 1) {
+        selectSong(currentIdx + 1, true);
+      } else {
+        disc.classList.remove("playing");
+        playBtn.textContent = "▶";
+        stateMsg.textContent = "ပြီးဆုံးပါပြီ";
+      }
+    });
+
+    drawList();
+    updateCount();
+  </script>
+</body>
+</html>
