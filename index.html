@@ -50,7 +50,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .brand {
@@ -66,7 +66,7 @@
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #ffffff;
       font-weight: 800;
-      font-size: 18px;
+      font-size: 16px;
       display: grid;
       place-items: center;
       box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
@@ -75,7 +75,6 @@
     .brand h1 {
       font-size: 18px;
       font-weight: 800;
-      letter-spacing: 0.3px;
     }
 
     .brand p {
@@ -92,6 +91,40 @@
       font-weight: 700;
       padding: 6px 11px;
       border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .url-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .url-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .url-input:focus {
+      border-color: var(--accent);
+    }
+
+    .url-btn {
+      background: var(--panel-2);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      border-radius: 12px;
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
       white-space: nowrap;
     }
 
@@ -121,27 +154,25 @@
       background: var(--panel-2);
       border: 1px solid var(--line);
       border-radius: 22px;
-      padding: 20px 14px;
-      margin-bottom: 16px;
+      padding: 18px 14px;
+      margin-bottom: 14px;
     }
 
     .vinyl {
-      width: 124px;
-      height: 124px;
+      width: 120px;
+      height: 120px;
       border-radius: 50%;
       border: 3px solid rgba(239, 68, 68, 0.45);
-      background:
-        repeating-radial-gradient(circle, #11141a 0 4px, #1c222b 5px 8px);
+      background: repeating-radial-gradient(circle, #11141a 0 4px, #1c222b 5px 8px);
       display: grid;
       place-items: center;
-      margin-bottom: 14px;
-      position: relative;
+      margin-bottom: 12px;
     }
 
     .vinyl::after {
       content: "THM";
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #fff;
@@ -173,7 +204,7 @@
     }
 
     .song-title {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       line-height: 1.35;
     }
@@ -185,11 +216,12 @@
     }
 
     .status-text {
-      font-size: 12px;
+      font-size: 11px;
       color: #fca5a5;
       margin-top: 8px;
       min-height: 18px;
-      line-height: 1.4;
+      line-height: 1.45;
+      word-break: break-word;
     }
 
     .seek-wrap {
@@ -393,13 +425,6 @@
       max-height: 290px;
       overflow-y: auto;
     }
-
-    .lyrics-hint {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 10px;
-      text-align: center;
-    }
   </style>
 </head>
 <body>
@@ -409,15 +434,20 @@
         <div class="brand-badge">THM</div>
         <div>
           <h1>THM musicPlayer</h1>
-          <p>Dark Iron Edition • Lyrics &amp; Audio</p>
+          <p>Dark Iron Edition • Online &amp; Local</p>
         </div>
       </div>
       <div class="pill-count" id="trackCount">1 Track</div>
     </div>
 
+    <div class="url-bar">
+      <input type="url" class="url-input" id="remoteUrlInput" placeholder="Online MP3 link ထည့်ပြီး ဆွဲဖွင့်ရန်..." />
+      <button class="url-btn" id="loadUrlBtn" type="button">Online ဆွဲဖွင့်</button>
+    </div>
+
     <input type="file" id="localFileInput" accept="audio/*" multiple hidden />
     <button class="local-btn" id="localBtn" type="button">
-      ↑ ဖုန်းထဲက သီချင်းဖိုင် ရွေးဖွင့်မယ် / Load Local MP3
+      ↑ Local MP3 ဖိုင်ရွေးဖွင့်မယ် / Load Local Audio
     </button>
 
     <div class="disc-area">
@@ -462,50 +492,44 @@
 
     <div class="view-panel" id="panelLyrics">
       <div class="lyrics-box" id="lyricsBox"></div>
-      <div class="lyrics-hint">စာသားကို လိုအပ်သလို ပြင်ဆင်ထည့်သွင်းနိုင်ပါတယ်</div>
     </div>
   </div>
 
   <audio id="audio" preload="metadata"></audio>
 
   <script>
-    const ORIGINAL_TRACKS = [
-      {
-        title: "တိမ်တွေငိုတဲ့အခါ",
-        artist: "Htet Myat Official • khine, Ya Kout",
-        fileName: "_ တိမ်တွေငိုတဲ့အခါ _ ( khine . Featuring - Htet Myat _ Ya Kout )(MP3_160K).mp3",
-        lyrics:
+    const FILE_NAME = "_ တိမ်တွေငိုတဲ့အခါ _ ( khine . Featuring - Htet Myat _ Ya Kout )(MP3_160K).mp3";
+
+    const DEFAULT_LYRICS =
 `တိမ်တွေငိုတဲ့အခါ — Htet Myat Official (feat. khine, Ya Kout)
 
 မိုးစက်တွေ ရွာသွန်းချိန်မှာ
 လွမ်းရတဲ့ ညတွေလည်း များခဲ့ပြီ
 မင်းမရှိတော့တဲ့ ဒီကမ္ဘာထဲ
-အထီးကျန်ခြင်းတွေနဲ့ ရင်ဆိုင်နေရတယ်...
+အထီးကျန်ခြင်းတွေနဲ့ ရင်ဆိုင်နေရတယ်...`;
 
-(သီချင်းစာသား အပြည့်အစုံကို ဒီနေရာမှာ ထည့်သွင်းနိုင်ပါတယ်)`
-      }
-    ];
-
-    function buildSrcCandidates(fileName) {
-      const encodedRel = "./" + encodeURIComponent(fileName);
-      const uriRel = "./" + encodeURI(fileName);
-      const encodedRaw = `https://raw.githubusercontent.com/Ichiro2x/thm_899musicplayer/main/${encodeURIComponent(fileName)}`;
-      const uriRaw = `https://raw.githubusercontent.com/Ichiro2x/thm_899musicplayer/main/${encodeURI(fileName)}`;
-      return [...new Set([encodedRel, uriRel, encodedRaw, uriRaw])];
+    function getOnlineUrls(fileName) {
+      const enc = encodeURIComponent(fileName);
+      const uri = encodeURI(fileName);
+      return [...new Set([
+        `./${enc}`,
+        `./${uri}`,
+        `https://ichiro2x.github.io/thm_899musicplayer/${enc}`,
+        `https://ichiro2x.github.io/thm_899musicplayer/${uri}`,
+        `https://raw.githubusercontent.com/Ichiro2x/thm_899musicplayer/main/${enc}`,
+        `https://raw.githubusercontent.com/Ichiro2x/thm_899musicplayer/main/${uri}`
+      ])];
     }
 
-    let tracks = ORIGINAL_TRACKS.map((t) => {
-      const candidates = buildSrcCandidates(t.fileName);
-      return {
-        title: t.title,
-        artist: t.artist,
-        lyrics: t.lyrics,
-        isLocal: false,
-        candidates,
-        candidateIdx: 0,
-        src: candidates[0]
-      };
-    });
+    let tracks = [
+      {
+        title: "တိမ်တွေငိုတဲ့အခါ",
+        artist: "Htet Myat Official • khine, Ya Kout",
+        lyrics: DEFAULT_LYRICS,
+        urls: getOnlineUrls(FILE_NAME),
+        src: null
+      }
+    ];
 
     let currentIndex = 0;
     let isShuffle = false;
@@ -532,6 +556,8 @@
     const vinylEl = document.getElementById("vinyl");
     const localBtn = document.getElementById("localBtn");
     const localFileInput = document.getElementById("localFileInput");
+    const remoteUrlInput = document.getElementById("remoteUrlInput");
+    const loadUrlBtn = document.getElementById("loadUrlBtn");
     const tabPlaylist = document.getElementById("tabPlaylist");
     const tabLyrics = document.getElementById("tabLyrics");
     const panelPlaylist = document.getElementById("panelPlaylist");
@@ -558,15 +584,46 @@
     tabPlaylist.addEventListener("click", () => setTab("playlist"));
     tabLyrics.addEventListener("click", () => setTab("lyrics"));
 
-    function applyAudioSource(track, idx = 0) {
-      if (track.isLocal) {
-        audio.src = track.src;
-      } else {
-        track.candidateIdx = idx;
-        track.src = track.candidates[idx];
-        audio.src = track.src;
+    async function fetchAsBlobUrl(urlList) {
+      for (const url of urlList) {
+        try {
+          const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}v=${Date.now()}`, {
+            cache: "no-store"
+          });
+          if (!res.ok) continue;
+          const blob = await res.blob();
+          if (blob && blob.size > 1000) {
+            return URL.createObjectURL(blob);
+          }
+        } catch (_) {}
       }
+      return null;
+    }
+
+    async function prepareAndPlay(track, autoPlay = true) {
+      statusTextEl.textContent = "Online မှ သီချင်းဖိုင် ဆွဲယူနေပါသည်...";
+
+      if (!track.src && track.urls && track.urls.length) {
+        const blobUrl = await fetchAsBlobUrl(track.urls);
+        if (blobUrl) {
+          track.src = blobUrl;
+        } else {
+          track.src = track.urls[0];
+        }
+      }
+
+      audio.src = track.src;
       audio.load();
+
+      if (autoPlay) {
+        try {
+          await audio.play();
+        } catch (_) {
+          statusTextEl.textContent = "Online ဖိုင် ရှာမတွေ့ပါ — Link ထည့်ပါ သို့မဟုတ် Local MP3 ရွေးပါ";
+        }
+      } else {
+        statusTextEl.textContent = "Play နှိပ်ပြီး ဖွင့်ကြည့်ပါ";
+      }
     }
 
     function loadTrack(index, autoPlay = false) {
@@ -577,32 +634,18 @@
       songTitleEl.textContent = track.title;
       songArtistEl.textContent = track.artist;
       trackChipEl.textContent = `TRACK ${String(currentIndex + 1).padStart(2, "0")}`;
-      lyricsBox.textContent = track.lyrics || "ဒီသီချင်းအတွက် စာသား မထည့်ရသေးပါ။";
+      lyricsBox.textContent = track.lyrics || DEFAULT_LYRICS;
       currentTimeEl.textContent = "0:00";
       durationEl.textContent = "0:00";
       seekBar.value = 0;
-      statusTextEl.textContent = "ဖိုင်ချိတ်ဆက်နေပါသည်...";
 
-      applyAudioSource(track, 0);
       renderQueue(searchInput.value);
 
       if (autoPlay) {
-        audio.play().catch(() => {
-          statusTextEl.textContent = "Play ခလုတ်ကို နှိပ်ပြီး ဖွင့်ပါ";
-        });
+        prepareAndPlay(track, true);
+      } else {
+        statusTextEl.textContent = "Play နှိပ်လျှင် Online မှ ဆွဲဖွင့်ပါမည်";
       }
-    }
-
-    function tryNextCandidate() {
-      const track = tracks[currentIndex];
-      if (!track || track.isLocal || !track.candidates) return false;
-      const nextIdx = track.candidateIdx + 1;
-      if (nextIdx < track.candidates.length) {
-        applyAudioSource(track, nextIdx);
-        audio.play().catch(() => {});
-        return true;
-      }
-      return false;
     }
 
     function renderQueue(filter = "") {
@@ -634,21 +677,45 @@
     }
 
     playBtn.addEventListener("click", async () => {
+      const track = tracks[currentIndex];
+      if (!track) return;
+
       if (!audio.src) {
-        loadTrack(currentIndex, true);
+        await prepareAndPlay(track, true);
         return;
       }
+
       if (audio.paused) {
         try {
           await audio.play();
         } catch (_) {
-          if (!tryNextCandidate()) {
-            statusTextEl.textContent = "Online ဖိုင်ဖွင့်မရပါ — အပေါ်ခလုတ်မှ Local MP3 ရွေးဖွင့်နိုင်ပါသည်";
-          }
+          await prepareAndPlay(track, true);
         }
       } else {
         audio.pause();
       }
+    });
+
+    loadUrlBtn.addEventListener("click", async () => {
+      const rawUrl = remoteUrlInput.value.trim();
+      if (!rawUrl) {
+        statusTextEl.textContent = "Online MP3 link အရင်ထည့်ပါ";
+        return;
+      }
+      const newTrack = {
+        title: decodeURIComponent(rawUrl.split("/").pop().split("?")[0] || "Online Track").replace(/\.[^/.]+$/, ""),
+        artist: "Online URL Stream",
+        lyrics: DEFAULT_LYRICS,
+        urls: [rawUrl],
+        src: null
+      };
+      tracks.unshift(newTrack);
+      currentIndex = 0;
+      songTitleEl.textContent = newTrack.title;
+      songArtistEl.textContent = newTrack.artist;
+      trackChipEl.textContent = "TRACK 01";
+      renderQueue(searchInput.value);
+      await prepareAndPlay(newTrack, true);
     });
 
     prevBtn.addEventListener("click", () => loadTrack(currentIndex - 1, true));
@@ -688,7 +755,6 @@
 
     audio.addEventListener("loadedmetadata", () => {
       durationEl.textContent = fmtTime(audio.duration);
-      statusTextEl.textContent = "အသံဖိုင် အဆင်သင့်ဖြစ်ပါပြီ";
     });
 
     audio.addEventListener("timeupdate", () => {
@@ -723,11 +789,9 @@
     });
 
     audio.addEventListener("error", () => {
-      if (!tryNextCandidate()) {
-        vinylEl.classList.remove("playing");
-        playBtn.textContent = "▶";
-        statusTextEl.textContent = "GitHub ဖိုင်လမ်းကြောင်း မရပါ — Local MP3 ခလုတ်ဖြင့် ဖွင့်နိုင်ပါသည်";
-      }
+      vinylEl.classList.remove("playing");
+      playBtn.textContent = "▶";
+      statusTextEl.textContent = "Online ဖိုင် မရပါ — Online link ထည့်ပါ သို့မဟုတ် Local MP3 ခလုတ်နှိပ်ပါ";
     });
 
     searchInput.addEventListener("input", (e) => renderQueue(e.target.value));
@@ -739,14 +803,14 @@
       tracks = files.map((file) => ({
         title: file.name.replace(/\.[^/.]+$/, ""),
         artist: "Local Device Audio",
-        lyrics: "Local ဖိုင်အတွက် သီချင်းစာသား မထည့်ရသေးပါ။",
-        isLocal: true,
+        lyrics: DEFAULT_LYRICS,
+        urls: [],
         src: URL.createObjectURL(file)
       }));
       loadTrack(0, true);
     });
 
-    loadTrack(0, false);
+    renderQueue("");
   </script>
 </body>
 </html>
