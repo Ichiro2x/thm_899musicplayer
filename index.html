@@ -1,0 +1,907 @@
+```html
+<!DOCTYPE html>
+<html lang="my" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THM musicPlayer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for sleek modern dark theme */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #10b981;
+    }
+
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: #10b981;
+      margin-top: -5px;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    /* Equalizer bar animation */
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqBounce 0.8s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-start sm:justify-center p-3 sm:p-6 select-none">
+
+  <!-- Main App Container -->
+  <div class="w-full max-w-lg bg-slate-900/90 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col backdrop-blur-md">
+    
+    <!-- Header & Local File Loader -->
+    <header class="p-4 sm:p-5 bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/40 border-b border-slate-800/80 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <!-- Music Note Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">THM musicPlayer</h1>
+            <p class="text-xs text-slate-400">GitHub Pages, Local &amp; Demo Player</p>
+          </div>
+        </div>
+        <span id="trackCounterBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-emerald-400 border border-slate-700">
+          5 Tracks
+        </span>
+      </div>
+
+      <!-- Load Local Audio Files Button -->
+      <label for="fileInput" class="w-full cursor-pointer flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-emerald-900/40 transition-all">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span>သီချင်းဖိုင်များ ရွေးမယ် / Load Local Audio Files</span>
+      </label>
+      <input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple class="hidden" />
+    </header>
+
+    <!-- Now Playing Card -->
+    <section class="p-5 sm:p-6 flex flex-col items-center text-center bg-gradient-to-b from-slate-900 to-slate-900/60">
+      <!-- Disc Art -->
+      <div id="discArt" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-tr from-emerald-600 via-teal-500 to-slate-800 p-1 shadow-xl shadow-emerald-950/60 mb-4 flex items-center justify-center transition-transform duration-500">
+        <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center relative border border-slate-800">
+          <div class="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center">
+            <div class="w-2.5 h-2.5 rounded-full bg-emerald-400"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Song Title & Status -->
+      <div class="w-full px-2">
+        <span id="trackSourceTag" class="inline-block text-[11px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 mb-1.5">
+          Vault Track
+        </span>
+        <h2 id="nowPlayingTitle" class="text-lg sm:text-xl font-bold text-white truncate">
+          My Love — Westlife
+        </h2>
+        <p id="nowPlayingSub" class="text-xs text-slate-400 mt-0.5 truncate">
+          သီချင်းဖွင့်ရန် Play ခလုတ်ကို နှိပ်ပါ
+        </p>
+      </div>
+
+      <!-- Progress / Seek Bar -->
+      <div class="w-full mt-5">
+        <input id="seekSlider" type="range" min="0" max="100" value="0" step="0.1" class="w-full bg-slate-700 rounded-full h-1.5" />
+        <div class="flex justify-between text-xs font-medium text-slate-400 mt-1.5">
+          <span id="currentTimeEl">0:00</span>
+          <span id="durationTimeEl">0:00</span>
+        </div>
+      </div>
+
+      <!-- Main Playback Controls -->
+      <div class="w-full flex items-center justify-between sm:justify-center sm:gap-5 mt-5">
+        <!-- Shuffle Toggle -->
+        <button id="shuffleBtn" type="button" title="Shuffle (ရောသမမွှေ)" class="p-3 rounded-2xl text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors relative">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 3 21 3 21 8"></polyline>
+            <line x1="4" y1="20" x2="21" y2="3"></line>
+            <polyline points="21 16 21 21 16 21"></polyline>
+            <line x1="15" y1="15" x2="21" y2="21"></line>
+            <line x1="4" y1="4" x2="9" y2="9"></line>
+          </svg>
+        </button>
+
+        <!-- Previous Button -->
+        <button id="prevBtn" type="button" title="Previous (ရှေ့တစ်ပုဒ်)" class="p-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 active:scale-95 transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="19 20 9 12 19 4 19 20"></polygon>
+            <line x1="5" y1="19" x2="5" y2="5"></line>
+          </svg>
+        </button>
+
+        <!-- Play / Pause Button -->
+        <button id="playPauseBtn" type="button" title="Play / Pause (ဖွင့် / ရပ်)" class="w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/30 active:scale-95 transition-all">
+          <!-- Play Icon -->
+          <svg id="playIcon" xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+          <!-- Pause Icon (Hidden by default) -->
+          <svg id="pauseIcon" xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 hidden" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+        </button>
+
+        <!-- Next Button -->
+        <button id="nextBtn" type="button" title="Next (နောက်တစ်ပုဒ်)" class="p-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 active:scale-95 transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 4 15 12 5 20 5 4"></polygon>
+            <line x1="19" y1="5" x2="19" y2="19"></line>
+          </svg>
+        </button>
+
+        <!-- Repeat Mode Toggle (Off / All / One) -->
+        <button id="repeatBtn" type="button" title="Repeat Mode (ပြန်ကျော့ရန်)" class="p-3 rounded-2xl text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors relative">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
+          <span id="repeatBadge" class="hidden absolute top-1.5 right-1.5 text-[9px] font-bold bg-emerald-500 text-slate-950 rounded-full w-3.5 h-3.5 flex items-center justify-center">
+            1
+          </span>
+        </button>
+      </div>
+
+      <!-- Volume Slider -->
+      <div class="w-full flex items-center gap-3 mt-5 px-2">
+        <button id="muteBtn" type="button" class="text-slate-400 hover:text-emerald-400 transition-colors p-1" title="Mute / Unmute">
+          <svg id="volIconHigh" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="volIconMute" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.85" class="w-full bg-slate-700 rounded-full h-1.5" />
+        <span id="volumePercent" class="text-xs text-slate-400 w-9 text-right font-mono">85%</span>
+      </div>
+    </section>
+
+    <!-- Playlist Section -->
+    <section class="border-t border-slate-800/90 bg-slate-950/60 flex flex-col">
+      <!-- Search & Filter Bar -->
+      <div class="p-3.5 sm:p-4 border-b border-slate-800/70 flex items-center gap-2">
+        <div class="relative flex-1">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" type="text" placeholder="သီချင်းရှာရန် / Search songs..." class="w-full bg-slate-900 border border-slate-800 focus:border-emerald-500 focus:outline-none rounded-xl pl-10 pr-8 py-2.5 text-sm text-slate-100 placeholder-slate-500 transition-colors" />
+          <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded bg-slate-800">
+            ✕
+          </button>
+        </div>
+        <button id="clearLocalBtn" type="button" title="Reset to Permanent 5-Track List" class="hidden px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-rose-950/60 border border-slate-800 hover:border-rose-800/60 text-xs font-medium text-slate-400 hover:text-rose-300 transition-colors shrink-0">
+          Reset
+        </button>
+      </div>
+
+      <!-- Scrollable Track List -->
+      <div id="playlistContainer" class="max-h-64 sm:max-h-72 overflow-y-auto divide-y divide-slate-800/50">
+        <!-- Tracks injected via JavaScript -->
+      </div>
+    </section>
+
+    <!-- Status Toast Message Box -->
+    <div id="toastBox" class="hidden mx-4 mb-4 p-3 rounded-2xl bg-emerald-950/90 border border-emerald-700/60 text-emerald-200 text-xs text-center font-medium transition-all">
+    </div>
+  </div>
+
+  <!-- Hidden HTML5 Audio Element -->
+  <audio id="audioElement" preload="metadata"></audio>
+
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO API MELODY SYNTHESIZER (Generates playable WAV Blobs)
+    // =========================================================================
+    function createSynthesizedWavUrl(notes, tempoBpm, waveType = 'sine') {
+      try {
+        const sampleRate = 22050;
+        const beatDuration = 60 / tempoBpm;
+        let totalBeats = 0;
+        notes.forEach(n => { totalBeats += n.beats; });
+
+        const totalSamples = Math.floor(totalBeats * beatDuration * sampleRate);
+        const buffer = new Float32Array(totalSamples);
+
+        let currentSample = 0;
+        for (const note of notes) {
+          const noteSamples = Math.floor(note.beats * beatDuration * sampleRate);
+          const freq = note.freq;
+
+          for (let i = 0; i < noteSamples && (currentSample + i) < totalSamples; i++) {
+            const t = i / sampleRate;
+            const progress = i / noteSamples;
+            const attack = Math.min(1, progress * 18);
+            const release = Math.min(1, (1 - progress) * 6);
+            const envelope = attack * release * 0.28;
+
+            let sample = 0;
+            if (freq > 0) {
+              if (waveType === 'warm') {
+                sample = Math.sin(2 * Math.PI * freq * t) * 0.65
+                       + Math.sin(2 * Math.PI * (freq * 0.5) * t) * 0.25
+                       + Math.sin(2 * Math.PI * (freq * 1.5) * t) * 0.10;
+              } else {
+                sample = Math.sin(2 * Math.PI * freq * t) * 0.75
+                       + Math.sin(2 * Math.PI * (freq * 2) * t) * 0.15;
+              }
+            }
+            buffer[currentSample + i] = sample * envelope;
+          }
+          currentSample += noteSamples;
+        }
+
+        const wavBytes = encodeWav(buffer, sampleRate);
+        const blob = new Blob([wavBytes], { type: 'audio/wav' });
+        return URL.createObjectURL(blob);
+      } catch (err) {
+        return '';
+      }
+    }
+
+    function encodeWav(samples, sampleRate) {
+      const dataLength = samples.length * 2;
+      const buffer = new ArrayBuffer(44 + dataLength);
+      const view = new DataView(buffer);
+
+      function writeString(offset, str) {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      }
+
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + dataLength, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeString(36, 'data');
+      view.setUint32(40, dataLength, true);
+
+      let offset = 44;
+      for (let i = 0; i < samples.length; i++, offset += 2) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+      return buffer;
+    }
+
+    function buildDemoFallbackUrls() {
+      // Demo 1: Sunset Breeze (Lo-Fi Demo)
+      const sunsetNotes = [
+        { freq: 523.25, beats: 1.5 }, { freq: 587.33, beats: 0.5 }, { freq: 659.25, beats: 1 }, { freq: 783.99, beats: 1 },
+        { freq: 880.00, beats: 2 }, { freq: 783.99, beats: 1 }, { freq: 659.25, beats: 1 },
+        { freq: 587.33, beats: 1.5 }, { freq: 523.25, beats: 0.5 }, { freq: 440.00, beats: 2 },
+        { freq: 392.00, beats: 1 }, { freq: 440.00, beats: 1 }, { freq: 523.25, beats: 2 },
+        { freq: 659.25, beats: 1 }, { freq: 783.99, beats: 1 }, { freq: 659.25, beats: 1 }, { freq: 587.33, beats: 1 },
+        { freq: 523.25, beats: 4 }
+      ];
+
+      // Demo 2: Midnight Rain (Chill Demo)
+      const midnightNotes = [
+        { freq: 440.00, beats: 1 }, { freq: 523.25, beats: 1 }, { freq: 659.25, beats: 2 },
+        { freq: 587.33, beats: 1 }, { freq: 523.25, beats: 1 }, { freq: 440.00, beats: 2 },
+        { freq: 349.23, beats: 1 }, { freq: 440.00, beats: 1 }, { freq: 523.25, beats: 2 },
+        { freq: 392.00, beats: 1 }, { freq: 493.88, beats: 1 }, { freq: 587.33, beats: 2 },
+        { freq: 523.25, beats: 1 }, { freq: 659.25, beats: 1 }, { freq: 783.99, beats: 2 },
+        { freq: 659.25, beats: 1 }, { freq: 587.33, beats: 1 }, { freq: 523.25, beats: 2 },
+        { freq: 440.00, beats: 1.5 }, { freq: 392.00, beats: 0.5 }, { freq: 329.63, beats: 2 },
+        { freq: 440.00, beats: 4 }
+      ];
+
+      return {
+        sunsetDemoUrl: createSynthesizedWavUrl(sunsetNotes, 82, 'sine'),
+        midnightDemoUrl: createSynthesizedWavUrl(midnightNotes, 90, 'warm')
+      };
+    }
+
+    const demoUrls = buildDemoFallbackUrls();
+
+    // =========================================================================
+    // 2. PERMANENT 5-TRACK CONFIGURATION (song1.mp3 - song5.mp3)
+    // =========================================================================
+    // Upload song1.mp3 through song5.mp3 to the root of your GitHub repository
+    // alongside index.html so GitHub Pages serves them permanently.
+    // When a remote file is not present in a preview sandbox, it falls back
+    // automatically to the built-in Web Audio synthesizer demo tracks.
+    function createPermanentVaultTracks() {
+      return [
+        {
+          id: 'vault-1',
+          title: 'My Love — Westlife',
+          subtitle: 'GitHub Vault • ./song1.mp3',
+          sourceType: 'Vault Track 1',
+          isLocal: false,
+          url: './song1.mp3',
+          fallbackUrl: demoUrls.sunsetDemoUrl,
+          fallbackLabel: 'Sunset Breeze (Lo-Fi Demo)'
+        },
+        {
+          id: 'vault-2',
+          title: 'Track 2 (song2.mp3)',
+          subtitle: 'GitHub Vault • ./song2.mp3',
+          sourceType: 'Vault Track 2',
+          isLocal: false,
+          url: './song2.mp3',
+          fallbackUrl: demoUrls.midnightDemoUrl,
+          fallbackLabel: 'Midnight Rain (Chill Demo)'
+        },
+        {
+          id: 'vault-3',
+          title: 'Track 3 (song3.mp3)',
+          subtitle: 'GitHub Vault • ./song3.mp3',
+          sourceType: 'Vault Track 3',
+          isLocal: false,
+          url: './song3.mp3',
+          fallbackUrl: demoUrls.sunsetDemoUrl,
+          fallbackLabel: 'Sunset Breeze (Lo-Fi Demo)'
+        },
+        {
+          id: 'vault-4',
+          title: 'Track 4 (song4.mp3)',
+          subtitle: 'GitHub Vault • ./song4.mp3',
+          sourceType: 'Vault Track 4',
+          isLocal: false,
+          url: './song4.mp3',
+          fallbackUrl: demoUrls.midnightDemoUrl,
+          fallbackLabel: 'Midnight Rain (Chill Demo)'
+        },
+        {
+          id: 'vault-5',
+          title: 'Track 5 (song5.mp3)',
+          subtitle: 'GitHub Vault • ./song5.mp3',
+          sourceType: 'Vault Track 5',
+          isLocal: false,
+          url: './song5.mp3',
+          fallbackUrl: demoUrls.sunsetDemoUrl,
+          fallbackLabel: 'Sunset Breeze (Lo-Fi Demo)'
+        }
+      ];
+    }
+
+    // =========================================================================
+    // 3. APPLICATION STATE & DOM REFERENCES
+    // =========================================================================
+    const audio = document.getElementById('audioElement');
+    const fileInput = document.getElementById('fileInput');
+    const playlistContainer = document.getElementById('playlistContainer');
+    const trackCounterBadge = document.getElementById('trackCounterBadge');
+    const nowPlayingTitle = document.getElementById('nowPlayingTitle');
+    const nowPlayingSub = document.getElementById('nowPlayingSub');
+    const trackSourceTag = document.getElementById('trackSourceTag');
+    const discArt = document.getElementById('discArt');
+
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const repeatBtn = document.getElementById('repeatBtn');
+    const repeatBadge = document.getElementById('repeatBadge');
+
+    const seekSlider = document.getElementById('seekSlider');
+    const currentTimeEl = document.getElementById('currentTimeEl');
+    const durationTimeEl = document.getElementById('durationTimeEl');
+
+    const volumeSlider = document.getElementById('volumeSlider');
+    const volumePercent = document.getElementById('volumePercent');
+    const muteBtn = document.getElementById('muteBtn');
+    const volIconHigh = document.getElementById('volIconHigh');
+    const volIconMute = document.getElementById('volIconMute');
+
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const clearLocalBtn = document.getElementById('clearLocalBtn');
+    const toastBox = document.getElementById('toastBox');
+
+    let tracks = createPermanentVaultTracks();
+    let currentIndex = 0;
+    let isPlaying = false;
+    let isShuffle = false;
+    let repeatMode = 'off'; // 'off' | 'all' | 'one'
+    let searchQuery = '';
+    let isSeeking = false;
+    let toastTimer = null;
+    let usingFallbackForCurrent = false;
+
+    // =========================================================================
+    // 4. HELPER FUNCTIONS
+    // =========================================================================
+    function formatTime(seconds) {
+      if (!isFinite(seconds) || seconds < 0) return '0:00';
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function showToast(message) {
+      toastBox.textContent = message;
+      toastBox.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBox.classList.add('hidden');
+      }, 3400);
+    }
+
+    function stripExtension(filename) {
+      const idx = filename.lastIndexOf('.');
+      return idx > 0 ? filename.substring(0, idx) : filename;
+    }
+
+    function updateSliderFill(slider, percent) {
+      const safePct = Math.max(0, Math.min(100, percent));
+      slider.style.background = `linear-gradient(to right, #10b981 ${safePct}%, #334155 ${safePct}%)`;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // =========================================================================
+    // 5. PLAYBACK LOGIC & AUTOMATIC DEMO FALLBACK
+    // =========================================================================
+    function loadTrack(index, autoPlay = false) {
+      if (tracks.length === 0) return;
+      currentIndex = (index + tracks.length) % tracks.length;
+      const track = tracks[currentIndex];
+      usingFallbackForCurrent = false;
+
+      audio.src = track.url;
+      audio.load();
+
+      nowPlayingTitle.textContent = track.title;
+      nowPlayingSub.textContent = track.subtitle;
+      trackSourceTag.textContent = track.sourceType;
+      seekSlider.value = 0;
+      currentTimeEl.textContent = '0:00';
+      durationTimeEl.textContent = '0:00';
+      updateSliderFill(seekSlider, 0);
+
+      if (autoPlay) {
+        playAudio();
+      } else {
+        updatePlayPauseUI(false);
+      }
+
+      renderPlaylist();
+    }
+
+    function switchToFallbackDemo(shouldAutoPlay) {
+      const track = tracks[currentIndex];
+      if (!track || !track.fallbackUrl || usingFallbackForCurrent) return;
+
+      usingFallbackForCurrent = true;
+      audio.src = track.fallbackUrl;
+      audio.load();
+      nowPlayingSub.textContent = `Demo Fallback: ${track.fallbackLabel}`;
+
+      if (shouldAutoPlay) {
+        audio.play()
+          .then(() => {
+            isPlaying = true;
+            updatePlayPauseUI(true);
+            renderPlaylist();
+          })
+          .catch(() => {
+            // Silent catch if user interaction is needed
+          });
+      }
+    }
+
+    function playAudio() {
+      if (tracks.length === 0) return;
+      if (!audio.src) {
+        loadTrack(currentIndex, true);
+        return;
+      }
+      audio.play()
+        .then(() => {
+          isPlaying = true;
+          updatePlayPauseUI(true);
+          renderPlaylist();
+        })
+        .catch(() => {
+          const track = tracks[currentIndex];
+          if (track && !track.isLocal && track.fallbackUrl && !usingFallbackForCurrent) {
+            switchToFallbackDemo(true);
+            showToast(`${track.title} ဖိုင်မတွေ့သေးသဖြင့် ${track.fallbackLabel} ဖွင့်နေပါသည်။`);
+          } else {
+            showToast('အသံဖွင့်ရန် Play ခလုတ်ကို ထပ်နှိပ်ပေးပါ။');
+          }
+        });
+    }
+
+    function pauseAudio() {
+      audio.pause();
+      isPlaying = false;
+      updatePlayPauseUI(false);
+      renderPlaylist();
+    }
+
+    function togglePlayPause() {
+      if (isPlaying) {
+        pauseAudio();
+      } else {
+        playAudio();
+      }
+    }
+
+    function updatePlayPauseUI(playing) {
+      isPlaying = playing;
+      if (playing) {
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+        discArt.classList.add('animate-pulse');
+        if (usingFallbackForCurrent && tracks[currentIndex]) {
+          nowPlayingSub.textContent = `♪ Demo Fallback: ${tracks[currentIndex].fallbackLabel}`;
+        } else {
+          nowPlayingSub.textContent = '♪ ဖွင့်နေပါပြီ (Playing)';
+        }
+      } else {
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+        discArt.classList.remove('animate-pulse');
+        if (tracks[currentIndex]) {
+          nowPlayingSub.textContent = usingFallbackForCurrent
+            ? `Demo Fallback: ${tracks[currentIndex].fallbackLabel}`
+            : tracks[currentIndex].subtitle;
+        }
+      }
+    }
+
+    function playNext(fromEnded = false) {
+      if (tracks.length === 0) return;
+
+      if (fromEnded && repeatMode === 'one') {
+        audio.currentTime = 0;
+        playAudio();
+        return;
+      }
+
+      if (isShuffle && tracks.length > 1) {
+        let randomIdx = currentIndex;
+        while (randomIdx === currentIndex) {
+          randomIdx = Math.floor(Math.random() * tracks.length);
+        }
+        loadTrack(randomIdx, true);
+        return;
+      }
+
+      const isLastTrack = currentIndex === tracks.length - 1;
+      if (fromEnded && isLastTrack && repeatMode === 'off') {
+        pauseAudio();
+        audio.currentTime = 0;
+        updateSliderFill(seekSlider, 0);
+        currentTimeEl.textContent = '0:00';
+        return;
+      }
+
+      loadTrack((currentIndex + 1) % tracks.length, true);
+    }
+
+    function playPrev() {
+      if (tracks.length === 0) return;
+      if (audio.currentTime > 3) {
+        audio.currentTime = 0;
+        return;
+      }
+      loadTrack((currentIndex - 1 + tracks.length) % tracks.length, true);
+    }
+
+    // Automatically fall back to Web Audio demo when ./songX.mp3 is absent
+    audio.addEventListener('error', () => {
+      const track = tracks[currentIndex];
+      if (track && !track.isLocal && track.fallbackUrl && !usingFallbackForCurrent) {
+        switchToFallbackDemo(isPlaying);
+      }
+    });
+
+    // =========================================================================
+    // 6. LOCAL FILE LOADER & RESET
+    // =========================================================================
+    fileInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+
+      const newTracks = files.map((file, i) => {
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+        return {
+          id: `local-${Date.now()}-${i}`,
+          title: stripExtension(file.name),
+          subtitle: `Local File • ${sizeMb} MB`,
+          sourceType: 'Device Storage',
+          isLocal: true,
+          url: URL.createObjectURL(file)
+        };
+      });
+
+      const hasExistingLocal = tracks.some(t => t.isLocal);
+      if (!hasExistingLocal) {
+        tracks = newTracks;
+        loadTrack(0, true);
+      } else {
+        const startIdx = tracks.length;
+        tracks = tracks.concat(newTracks);
+        loadTrack(startIdx, true);
+      }
+
+      clearLocalBtn.classList.remove('hidden');
+      showToast(`သီချင်း ${newTracks.length} ပုဒ် ထည့်ပြီးပါပြီ! (Loaded ${newTracks.length} songs)`);
+      fileInput.value = '';
+    });
+
+    clearLocalBtn.addEventListener('click', () => {
+      tracks.forEach(t => {
+        if (t.isLocal && t.url) URL.revokeObjectURL(t.url);
+      });
+      pauseAudio();
+      tracks = createPermanentVaultTracks();
+      clearLocalBtn.classList.add('hidden');
+      loadTrack(0, false);
+      showToast('5-Track Vault စာရင်းသို့ ပြန်ပြောင်းလိုက်ပါပြီ။');
+    });
+
+    // =========================================================================
+    // 7. PLAYLIST RENDERING & SEARCH FILTER
+    // =========================================================================
+    function renderPlaylist() {
+      trackCounterBadge.textContent = `${tracks.length} ${tracks.length === 1 ? 'Track' : 'Tracks'}`;
+      const query = searchQuery.trim().toLowerCase();
+
+      const filtered = tracks
+        .map((track, originalIndex) => ({ track, originalIndex }))
+        .filter(({ track }) => track.title.toLowerCase().includes(query));
+
+      if (filtered.length === 0) {
+        playlistContainer.innerHTML = `
+          <div class="p-8 text-center text-slate-500 text-sm">
+            "${escapeHtml(searchQuery)}" နှင့် ကိုက်ညီသော သီချင်း မတွေ့ပါ။
+          </div>
+        `;
+        return;
+      }
+
+      playlistContainer.innerHTML = '';
+      filtered.forEach(({ track, originalIndex }) => {
+        const isActive = originalIndex === currentIndex;
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = `w-full text-left px-4 py-3 flex items-center gap-3 transition-colors ${
+          isActive
+            ? 'bg-emerald-500/15 text-emerald-300'
+            : 'hover:bg-slate-900/90 text-slate-200'
+        }`;
+
+        const indicatorHtml = isActive && isPlaying
+          ? `<div class="w-7 flex items-end justify-center gap-0.5 h-4 shrink-0">
+               <span class="eq-bar w-1 h-full bg-emerald-400 rounded-full"></span>
+               <span class="eq-bar w-1 h-full bg-emerald-400 rounded-full"></span>
+               <span class="eq-bar w-1 h-full bg-emerald-400 rounded-full"></span>
+             </div>`
+          : `<span class="w-7 text-center text-xs font-mono shrink-0 ${isActive ? 'text-emerald-400 font-bold' : 'text-slate-500'}">
+               ${originalIndex + 1}
+             </span>`;
+
+        row.innerHTML = `
+          ${indicatorHtml}
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-medium truncate ${isActive ? 'text-emerald-300 font-semibold' : 'text-slate-100'}">
+              ${escapeHtml(track.title)}
+            </div>
+            <div class="text-[11px] text-slate-500 truncate">
+              ${escapeHtml(track.subtitle)}
+            </div>
+          </div>
+          ${isActive ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0">Active</span>' : ''}
+        `;
+
+        row.addEventListener('click', () => {
+          if (isActive) {
+            togglePlayPause();
+          } else {
+            loadTrack(originalIndex, true);
+          }
+        });
+
+        playlistContainer.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS (Controls, Seek, Volume, Search)
+    // =========================================================================
+    playPauseBtn.addEventListener('click', togglePlayPause);
+    nextBtn.addEventListener('click', () => playNext(false));
+    prevBtn.addEventListener('click', playPrev);
+
+    shuffleBtn.addEventListener('click', () => {
+      isShuffle = !isShuffle;
+      if (isShuffle) {
+        shuffleBtn.classList.remove('text-slate-400');
+        shuffleBtn.classList.add('text-emerald-400', 'bg-emerald-500/15');
+        showToast('Shuffle ဖွင့်လိုက်ပါပြီ (ကျပန်းဖွင့်မည်)');
+      } else {
+        shuffleBtn.classList.add('text-slate-400');
+        shuffleBtn.classList.remove('text-emerald-400', 'bg-emerald-500/15');
+        showToast('Shuffle ပိတ်လိုက်ပါပြီ');
+      }
+    });
+
+    repeatBtn.addEventListener('click', () => {
+      if (repeatMode === 'off') {
+        repeatMode = 'all';
+        repeatBtn.classList.remove('text-slate-400');
+        repeatBtn.classList.add('text-emerald-400', 'bg-emerald-500/15');
+        repeatBadge.classList.add('hidden');
+        showToast('Repeat All (စာရင်းအကုန် ပြန်ကျော့မည်)');
+      } else if (repeatMode === 'all') {
+        repeatMode = 'one';
+        repeatBadge.classList.remove('hidden');
+        showToast('Repeat One (ဒီတစ်ပုဒ်တည်း ပြန်ကျော့မည်)');
+      } else {
+        repeatMode = 'off';
+        repeatBtn.classList.add('text-slate-400');
+        repeatBtn.classList.remove('text-emerald-400', 'bg-emerald-500/15');
+        repeatBadge.classList.add('hidden');
+        showToast('Repeat ပိတ်လိုက်ပါပြီ');
+      }
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+      durationTimeEl.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (isSeeking || !isFinite(audio.duration) || audio.duration === 0) return;
+      const pct = (audio.currentTime / audio.duration) * 100;
+      seekSlider.value = pct;
+      currentTimeEl.textContent = formatTime(audio.currentTime);
+      durationTimeEl.textContent = formatTime(audio.duration);
+      updateSliderFill(seekSlider, pct);
+    });
+
+    audio.addEventListener('ended', () => playNext(true));
+
+    seekSlider.addEventListener('input', () => {
+      isSeeking = true;
+      const pct = parseFloat(seekSlider.value);
+      updateSliderFill(seekSlider, pct);
+      if (isFinite(audio.duration)) {
+        currentTimeEl.textContent = formatTime((pct / 100) * audio.duration);
+      }
+    });
+
+    seekSlider.addEventListener('change', () => {
+      if (isFinite(audio.duration)) {
+        audio.currentTime = (parseFloat(seekSlider.value) / 100) * audio.duration;
+      }
+      isSeeking = false;
+    });
+
+    audio.volume = 0.85;
+    updateSliderFill(volumeSlider, 85);
+
+    volumeSlider.addEventListener('input', () => {
+      const vol = parseFloat(volumeSlider.value);
+      audio.volume = vol;
+      audio.muted = vol === 0;
+      const pct = Math.round(vol * 100);
+      volumePercent.textContent = `${pct}%`;
+      updateSliderFill(volumeSlider, pct);
+      updateMuteIcon();
+    });
+
+    muteBtn.addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      updateMuteIcon();
+    });
+
+    function updateMuteIcon() {
+      if (audio.muted || audio.volume === 0) {
+        volIconHigh.classList.add('hidden');
+        volIconMute.classList.remove('hidden');
+      } else {
+        volIconHigh.classList.remove('hidden');
+        volIconMute.classList.add('hidden');
+      }
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+      renderPlaylist();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderPlaylist();
+    });
+
+    // Initialize first track on load
+    loadTrack(0, false);
+  </script>
+</body>
+</html>
+```
