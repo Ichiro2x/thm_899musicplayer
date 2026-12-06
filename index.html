@@ -27,14 +27,147 @@
     body {
       min-height: 100vh;
       background:
-        radial-gradient(circle at 50% -10%, rgba(239, 68, 68, 0.22), transparent 50%),
+        radial-gradient(circle at 50% -10%, rgba(239, 68, 68, 0.24), transparent 50%),
+        radial-gradient(circle at 85% 90%, rgba(249, 115, 22, 0.12), transparent 45%),
         linear-gradient(180deg, #0b0e13 0%, var(--bg) 100%);
       color: var(--text);
       display: flex;
       justify-content: center;
       padding: 18px 14px 44px;
+      overflow-x: hidden;
     }
 
+    /* ===== INTRO SPLASH SCREEN ===== */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(239, 68, 68, 0.28), transparent 55%),
+        #07090c;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      transition: opacity 0.65s ease, transform 0.65s ease, visibility 0.65s;
+    }
+
+    .intro-overlay.hide {
+      opacity: 0;
+      transform: scale(1.06);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-ring {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      animation: introPop 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .intro-ring::before {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--accent);
+      border-right-color: var(--accent-2);
+      animation: spin 1.4s linear infinite;
+    }
+
+    .intro-ring::after {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      animation: pulseRing 1.6s ease-out infinite;
+    }
+
+    .intro-logo {
+      width: 84px;
+      height: 84px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 14px 40px rgba(239, 68, 68, 0.55);
+    }
+
+    .intro-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      background: linear-gradient(90deg, #ffffff, #fca5a5, #fdba74);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeSlideUp 0.6s ease 0.25s forwards;
+    }
+
+    .intro-sub {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0;
+      animation: fadeSlideUp 0.6s ease 0.4s forwards;
+    }
+
+    .intro-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      height: 24px;
+      margin-top: 4px;
+      opacity: 0;
+      animation: fadeSlideUp 0.5s ease 0.5s forwards;
+    }
+
+    .intro-bars span {
+      width: 4px;
+      height: 8px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--accent-2), var(--accent));
+      animation: eqBounce 0.75s ease-in-out infinite alternate;
+    }
+
+    .intro-bars span:nth-child(2) { animation-delay: 0.15s; }
+    .intro-bars span:nth-child(3) { animation-delay: 0.3s; }
+    .intro-bars span:nth-child(4) { animation-delay: 0.45s; }
+    .intro-bars span:nth-child(5) { animation-delay: 0.2s; }
+
+    @keyframes introPop {
+      0% { opacity: 0; transform: scale(0.55) rotate(-12deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.8; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+
+    @keyframes eqBounce {
+      0% { height: 6px; }
+      100% { height: 24px; }
+    }
+
+    @keyframes fadeSlideUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== MAIN APP ENTRANCE ===== */
     .app {
       width: 100%;
       max-width: 440px;
@@ -42,8 +175,31 @@
       border: 1px solid var(--line);
       border-radius: 26px;
       padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      opacity: 0;
+      transform: translateY(22px) scale(0.98);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    .app.ready {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .anim-item {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    .app.ready .anim-item {
+      animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .app.ready .d1 { animation-delay: 0.08s; }
+    .app.ready .d2 { animation-delay: 0.16s; }
+    .app.ready .d3 { animation-delay: 0.24s; }
+    .app.ready .d4 { animation-delay: 0.32s; }
+    .app.ready .d5 { animation-delay: 0.40s; }
 
     .topbar {
       display: flex;
@@ -110,6 +266,7 @@
       color: var(--text);
       font-size: 12px;
       outline: none;
+      transition: border-color 0.2s;
     }
 
     .url-input:focus {
@@ -126,6 +283,11 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .url-btn:active, .local-btn:active, .icon-btn:active, .main-play:active {
+      transform: scale(0.96);
     }
 
     .local-btn {
@@ -144,9 +306,11 @@
       gap: 8px;
       margin-bottom: 16px;
       box-shadow: 0 10px 24px rgba(239, 68, 68, 0.25);
+      transition: transform 0.15s, box-shadow 0.2s;
     }
 
     .disc-area {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -156,17 +320,20 @@
       border-radius: 22px;
       padding: 18px 14px;
       margin-bottom: 14px;
+      overflow: hidden;
     }
 
     .vinyl {
-      width: 120px;
-      height: 120px;
+      width: 122px;
+      height: 122px;
       border-radius: 50%;
       border: 3px solid rgba(239, 68, 68, 0.45);
       background: repeating-radial-gradient(circle, #11141a 0 4px, #1c222b 5px 8px);
       display: grid;
       place-items: center;
       margin-bottom: 12px;
+      box-shadow: 0 0 0 rgba(239, 68, 68, 0);
+      transition: box-shadow 0.4s ease;
     }
 
     .vinyl::after {
@@ -184,6 +351,7 @@
 
     .vinyl.playing {
       animation: spin 9s linear infinite;
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.35);
     }
 
     @keyframes spin {
@@ -261,6 +429,7 @@
       cursor: pointer;
       display: grid;
       place-items: center;
+      transition: transform 0.15s, border-color 0.2s;
     }
 
     .icon-btn.active {
@@ -282,6 +451,7 @@
       display: grid;
       place-items: center;
       box-shadow: 0 10px 24px rgba(239, 68, 68, 0.35);
+      transition: transform 0.15s, box-shadow 0.2s;
     }
 
     .vol-wrap {
@@ -313,6 +483,7 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      transition: background 0.2s, color 0.2s;
     }
 
     .tab-btn.active {
@@ -360,6 +531,7 @@
       background: var(--panel-2);
       border: 1px solid var(--line);
       cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s;
     }
 
     .queue-item.active {
@@ -428,8 +600,21 @@
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
+  <!-- INTRO ANIMATION OVERLAY -->
+  <div class="intro-overlay" id="introOverlay">
+    <div class="intro-ring">
+      <div class="intro-logo">THM</div>
+    </div>
+    <div class="intro-title">THM musicPlayer</div>
+    <div class="intro-sub">Dark Iron • Fast Stream</div>
+    <div class="intro-bars">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <!-- MAIN PLAYER -->
+  <div class="app" id="mainApp">
+    <div class="topbar anim-item d1">
       <div class="brand">
         <div class="brand-badge">THM</div>
         <div>
@@ -440,17 +625,17 @@
       <div class="pill-count" id="trackCount">1 Track</div>
     </div>
 
-    <div class="url-bar">
+    <div class="url-bar anim-item d2">
       <input type="url" class="url-input" id="remoteUrlInput" placeholder="Online MP3 link ထည့်ပြီး ဆွဲဖွင့်ရန်..." />
       <button class="url-btn" id="loadUrlBtn" type="button">Online ဆွဲဖွင့်</button>
     </div>
 
     <input type="file" id="localFileInput" accept="audio/*" multiple style="display:none;" />
-    <label for="localFileInput" class="local-btn" id="localBtn">
+    <label for="localFileInput" class="local-btn anim-item d2" id="localBtn">
       ↑ Local MP3 ဖိုင်ရွေးဖွင့်မယ် / Load Local Audio
     </label>
 
-    <div class="disc-area">
+    <div class="disc-area anim-item d3">
       <div class="vinyl" id="vinyl"></div>
       <div class="track-chip" id="trackChip">TRACK 01</div>
       <div class="song-title" id="songTitle">Real Muthaphuckkin G's</div>
@@ -458,7 +643,7 @@
       <div class="status-text" id="statusText">Play နှိပ်ပြီး ချက်ချင်းဖွင့်ပါ</div>
     </div>
 
-    <div class="seek-wrap">
+    <div class="seek-wrap anim-item d4">
       <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" />
       <div class="time-info">
         <span id="currentTime">0:00</span>
@@ -466,7 +651,7 @@
       </div>
     </div>
 
-    <div class="transport">
+    <div class="transport anim-item d4">
       <button class="icon-btn" id="shuffleBtn" type="button" title="Shuffle">⇄</button>
       <button class="icon-btn" id="prevBtn" type="button" title="Previous">⏮</button>
       <button class="main-play" id="playBtn" type="button" title="Play / Pause">▶</button>
@@ -474,18 +659,18 @@
       <button class="icon-btn" id="repeatBtn" type="button" title="Repeat">↻</button>
     </div>
 
-    <div class="vol-wrap">
+    <div class="vol-wrap anim-item d5">
       <span>🔊</span>
       <input type="range" id="volumeBar" min="0" max="1" step="0.01" value="0.9" />
       <span id="volumeText">90%</span>
     </div>
 
-    <div class="tabs">
+    <div class="tabs anim-item d5">
       <button class="tab-btn active" id="tabPlaylist" type="button">သီချင်းစာရင်း</button>
       <button class="tab-btn" id="tabLyrics" type="button">သီချင်းစာသား (Lyrics)</button>
     </div>
 
-    <div class="view-panel active" id="panelPlaylist">
+    <div class="view-panel active anim-item d5" id="panelPlaylist">
       <input type="text" class="search-input" id="searchInput" placeholder="သီချင်းရှာရန်..." />
       <div class="queue-list" id="queueList"></div>
     </div>
@@ -498,6 +683,20 @@
   <audio id="audio" preload="auto"></audio>
 
   <script>
+    // Intro Splash Controller
+    window.addEventListener("DOMContentLoaded", () => {
+      const intro = document.getElementById("introOverlay");
+      const app = document.getElementById("mainApp");
+
+      const finishIntro = () => {
+        intro.classList.add("hide");
+        app.classList.add("ready");
+      };
+
+      setTimeout(finishIntro, 1550);
+      intro.addEventListener("click", finishIntro);
+    });
+
     const DEFAULT_LYRICS =
 `Real Muthaphuckkin G's — Eazy-E
 
